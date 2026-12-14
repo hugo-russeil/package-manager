@@ -5,8 +5,8 @@
  */
 
 #include <stdio.h>
-#include <unistd.h>
-#include <sys/wait.h>
+
+#include "download.h"
 
 int main(int argc, char** argv) {
     if (argc != 3) {
@@ -14,27 +14,7 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    char *args[] = {
-        "python3", "download.py",
-        argv[1],
-        argv[2],
-        NULL
-    };
-
-    pid_t pid = fork();
-    if (pid == 0) {
-        execvp("python3", args);
-        perror("execvp");
-        _exit(127);
-    }
-
-    int status;
-    waitpid(pid, &status, 0);
-
-    if (WIFEXITED(status)) {
-        return WEXITSTATUS(status);
-    } else {
-        return 1;
-    }
-
+    download_from_url(argv[1], argv[2]);
+    
+    return 0;
 }
