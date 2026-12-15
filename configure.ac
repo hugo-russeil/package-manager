@@ -3,6 +3,7 @@ AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_FILES([Makefile])
 
 AC_PROG_CC
+AC_PROG_INSTALL
 
 # libcurl detection
 AC_ARG_ENABLE([libcurl],
@@ -23,4 +24,16 @@ AS_IF([test "x$PYTHON3" = xno],
 AC_SUBST([LIBCURL_CFLAGS])
 AC_SUBST([LIBCURL_LIBS])
 
+# Should the produced binary be stripped ?
+AC_ARG_ENABLE([strip],
+  [AS_HELP_STRING([--enable-strip], [strip binaries on install])],
+  [], [enable_strip=no])
+
+AS_IF([test "x$enable_strip" = xyes],
+  [INSTALL_PROGRAM_STRIP='$(INSTALL_PROGRAM) -s'],
+  [INSTALL_PROGRAM_STRIP='$(INSTALL_PROGRAM)'])
+AC_SUBST([INSTALL_PROGRAM_STRIP])
+
+
+ac_default_prefix=/usr/local
 AC_OUTPUT

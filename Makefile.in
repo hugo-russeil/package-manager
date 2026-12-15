@@ -8,6 +8,14 @@ CC = @CC@
 # ---- Language standard ----
 CSTD = c11
 
+# ---- Install (for autoconf) ----
+prefix       = @prefix@
+exec_prefix  = @exec_prefix@
+bindir       = @bindir@
+
+INSTALL_PROGRAM = @INSTALL_PROGRAM@
+INSTALL_DATA    = @INSTALL_DATA@
+
 # ---- Directories ----
 SRC_DIR     = src
 INCLUDE_DIR = include
@@ -86,6 +94,19 @@ $(BUILD): $(SRC) config.h
 	$(CC) $(CFLAGS)  $^ $(LDFLAGS) -o $@
 
 # =============================================================
+# Install / uninstall program
+# =============================================================
+
+PROG = pkg
+INSTALL_PROGRAM_STRIP = @INSTALL_PROGRAM_STRIP@
+
+install: $(BUILD)
+	$(INSTALL_PROGRAM_STRIP) $(BUILD) $(DESTDIR)$(bindir)/$(PROG)
+
+uninstall:
+	rm -f $(DESTDIR)$(bindir)/$(PROG)
+
+# =============================================================
 # Cleanup
 # =============================================================
 
@@ -102,4 +123,4 @@ maintainer-clean: distclean
 	rm -rf autom4te.cache
 	rm -f config.guess config.sub install-sh missing depcomp compile
 
-.PHONY: all strict debug clean distclean
+.PHONY: all strict debug install uninstall clean distclean
