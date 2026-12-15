@@ -5,6 +5,7 @@
 
 #include <string.h>
 
+#include "download.h"
 #include "manifest.h"
 
 int resolve_cmd(int argc, char **argv) {
