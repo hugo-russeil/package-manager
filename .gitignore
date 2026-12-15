@@ -55,3 +55,19 @@ dkms.conf
 # debug information files
 *.dwo
 
+# autoconf/automake generated
+configure
+config.h
+config.h.in
+config.status
+config.log
+Makefile
+aclocal.m4
+autom4te.cache/
+m4/
+config.guess
+config.sub
+install-sh
+missing
+depcomp
+compile

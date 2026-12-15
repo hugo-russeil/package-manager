@@ -3,7 +3,7 @@
 # =============================================================
 
 # ---- Compiler ----
-CC = gcc
+CC = @CC@
 
 # ---- Language standard ----
 CSTD = c11
@@ -14,8 +14,10 @@ INCLUDE_DIR = include
 
 # ---- Include paths ----
 INCLUDES = \
+  -I . \
   -I $(INCLUDE_DIR) \
-  -I /usr/local/include
+  -I /usr/local/include \
+  @LIBCURL_CFLAGS@
 
 # ---- Sources ----
 SRC = $(wildcard $(SRC_DIR)/*.c)
@@ -63,7 +65,10 @@ DEBUG_FLAGS = \
   -fsanitize-address-use-after-scope
 
 # ---- Compile flags ----
-CFLAGS = $(INCLUDES) -std=$(CSTD)
+CFLAGS = $(INCLUDES) -std=$(CSTD) -DHAVE_CONFIG_H
+
+# ---- Link flags ----
+LDFLAGS = @LIBCURL_LIBS@
 
 # ============================================================
 # Targets
@@ -77,14 +82,24 @@ strict : $(BUILD)
 debug: CFLAGS += $(DEBUG_FLAGS)
 debug: $(BUILD)
 
-$(BUILD): $(SRC)
-	$(CC) $(CFLAGS)  $^ -o $@
+$(BUILD): $(SRC) config.h
+	$(CC) $(CFLAGS)  $^ $(LDFLAGS) -o $@
 
 # =============================================================
 # Cleanup
 # =============================================================
 
 clean:
-	rm -rf $(BUILD)
+	rm -f $(BUILD)
+	rm -f *.o
 
-.PHONY: all strict debug clean
+distclean: clean
+	rm -f config.h config.status config.log config.cache
+	rm -f Makefile
+
+maintainer-clean: distclean
+	rm -f configure config.h.in aclocal.m4
+	rm -rf autom4te.cache
+	rm -f config.guess config.sub install-sh missing depcomp compile
+
+.PHONY: all strict debug clean distclean

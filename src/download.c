@@ -8,12 +8,26 @@
 #include <unistd.h>
 #include <sys/wait.h>
 
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+
+#ifdef HAVE_LIBCURL
+#include <curl/curl.h>
+#endif
+
 #include "download.h"
 
 int download_from_url(char* url, char* target_path) {
+    #ifdef HAVE_LIBCURL
+    /* Libcurl impl. */
+    
+    #else
+
     char *args[] = {
         "python3", "-c",
-        "import sys; import urllib.request; urllib.request.urlretrieve(sys.argv[1], sys.argv[2])",
+        "import sys; import urllib.request;" 
+        "urllib.request.urlretrieve(sys.argv[1], sys.argv[2])",
         url,
         target_path,
         NULL
@@ -34,4 +48,6 @@ int download_from_url(char* url, char* target_path) {
     } else {
         return 1;
     }
+    
+    #endif
 }
