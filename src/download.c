@@ -26,6 +26,9 @@ static size_t write_data(void *ptr, size_t size, size_t nmemb, FILE *stream) {
 #endif
 
 int download_from_url(char* url, char* target_path) {
+    printf("Downloading from %s... ", url);
+    fflush(stdout);
+
     #ifdef HAVE_LIBCURL
 
     CURL *curl;
@@ -80,8 +83,9 @@ int download_from_url(char* url, char* target_path) {
     } else {
         return 1;
     }
-    
+
     #endif
 
+    printf("OK.\n");
     return 0;
 }
