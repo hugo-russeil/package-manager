@@ -7,8 +7,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "build.h"
 #include "download.h"
-#include "manifest.h"
 
 int resolve_cmd(int argc, char **argv) {
     if(!strcmp(argv[1], "install")) {
@@ -19,6 +19,8 @@ int resolve_cmd(int argc, char **argv) {
             fprintf(stderr, "Download failed.\n");
             return 1;
         }
+
+        build_pkg(man->name);
     }
 
     return 0;

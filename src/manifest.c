@@ -12,14 +12,14 @@
 
 #include "manifest.h"
 
-static char *read_value(FILE *file, char const *key) {
+static char *read_value(FILE *file, char const *target_key) {
     char line[256];
     char key[128];
     char val[128];
 
     while (fgets(line, sizeof line, file)) {
         if (sscanf(line, "%127[^=]=%127[^\n]", key, val) == 2) {
-            if (!strcmp(key, key)) {
+            if (!strcmp(key, target_key)) {
                 return strdup(val);
             }
         }
