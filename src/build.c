@@ -43,7 +43,7 @@ static int extract(char *path) {
     } return 0;
 }
 
-int remove_tree(const char *path) {
+static int remove_tree(const char *path) {
     struct stat st;
     if (lstat(path, &st) != 0) return -1;
 
@@ -122,14 +122,58 @@ static int make(void) {
     } return 0;
 }
 
+static void register_build(const char *path, int level, FILE *out) {
+    DIR *d = opendir(path);
+    if (d == NULL) return;
+    struct dirent *dir;
+
+    int printed = 0;
+    char children[64][1024];
+    int nchildren = 0;
+
+    while ((dir = readdir(d)) != NULL) {
+        if (dir->d_name[0] == '.') continue;
+
+        char d_path[1024];
+        snprintf(d_path, sizeof(d_path), "%s/%s", path, dir->d_name);
+
+        struct stat st;
+        if (lstat(d_path, &st) != 0) continue;   /* skip broken symlinks */
+
+        if (S_ISDIR(st.st_mode)) {
+            snprintf(children[nchildren++], 1024, "%s", d_path);
+        } else {
+            fprintf(out, "%s\n", d_path);
+            printed = 1;
+        }
+    }
+    closedir(d);
+
+    if (!printed && nchildren == 0) {
+        /* empty directory: register it */
+        fprintf(out, "%s/\n", path);
+    }
+
+    for (int i = 0; i < nchildren; i++) {
+        register_build(children[i], level + 1, out);
+    }
+
+}
+
 void build_pkg(char *path) {
     extract(path);
     remove(path);
     chdir("build");
     if(check_build_target()) return;
-
     make();
-
     chdir("..");
     remove_tree("build");
+
+    FILE *fp;
+    fp = fopen("./pack", "wb");
+    if (!fp) {
+        return;
+    } register_build("/tmp/build", 0, fp);
+
+    /* Copy over to /usr */
 }
