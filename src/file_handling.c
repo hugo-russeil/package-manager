@@ -1,0 +1,151 @@
+/**
+ * @file file_handling.c
+ * @brief
+ */
+
+#define _POSIX_C_SOURCE 200809L
+
+#include <stdlib.h>
+#include <stdio.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <string.h>
+#include <dirent.h>
+#include <sys/wait.h>
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <time.h>
+#include <errno.h>
+#include <limits.h>
+
+#include "file_handling.h"
+
+int remove_tree(const char *path) {
+    struct stat st;
+    if (lstat(path, &st) != 0) return -1;
+
+    if (!S_ISDIR(st.st_mode))
+        return unlink(path);
+
+    DIR *d = opendir(path);
+    if (!d) return -1;
+
+    struct dirent *entry;
+    int ret = 0;
+    while ((entry = readdir(d)) != NULL) {
+        if (strcmp(entry->d_name, ".") == 0 ||
+            strcmp(entry->d_name, "..") == 0)
+            continue;
+
+        size_t len = strlen(path) + strlen(entry->d_name) + 2;
+        char *full = malloc(len);
+        snprintf(full, len, "%s/%s", path, entry->d_name);
+
+        if (remove_tree(full) != 0)
+            ret = -1;
+        free(full);
+    }
+    closedir(d);
+
+    return ret == 0 ? rmdir(path) : -1;
+}
+
+int copy_file(const char *src, const char *dst) {
+    struct stat st;
+
+    if (stat(src, &st) == -1) { perror("stat"); return -1; }
+
+    int in = open(src, O_RDONLY);
+    if (in == -1) { perror("open src"); return -1; }
+
+    int out = open(dst, O_WRONLY | O_CREAT | O_TRUNC, st.st_mode & 07777);
+    if (out == -1) { perror("open dst"); close(in); return -1; }
+
+    char buf[65536];
+    ssize_t n;
+    while ((n = read(in, buf, sizeof buf)) > 0) {
+        size_t written = 0;
+        while (written < (size_t)n) {
+            ssize_t w = write(out, buf + written, (size_t)n - written);
+            if (w == -1) { perror("write"); close(in); close(out); return -1; }
+            written += (size_t)w;
+        }
+    }
+    if (n == -1) { perror("read"); close(in); close(out); return -1; }
+
+    if (fchmod(out, st.st_mode & 07777) == -1) { perror("fchmod"); }
+    if (fchown(out, st.st_uid, st.st_gid) == -1) { perror("fchown"); }
+
+    struct timespec times[2] = {
+        { st.st_atim.tv_sec, st.st_atim.tv_nsec },
+        { st.st_mtim.tv_sec, st.st_mtim.tv_nsec }
+    };
+    if (futimens(out, times) == -1) { perror("futimens"); }
+
+    close(in);
+    close(out);
+    return 0;
+}
+
+int copy_from_list(const char *prefix, const char *list_path) {
+    FILE *fp = fopen(list_path, "r");
+    if (fp == NULL) { perror("fopen list"); return -1; }
+
+    char line[PATH_MAX];
+    int failures = 0;
+
+    while (fgets(line, sizeof line, fp) != NULL) {
+        /* strip trailing newline / carriage return */
+        size_t len = strlen(line);
+        while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r')) {
+            line[--len] = '\0';
+        }
+        if (len == 0) continue; /* skip blank lines */
+
+        /* build source path: "<prefix>/<line>" */
+        char src[PATH_MAX * 2];
+        int n = snprintf(src, sizeof src, "%s/%s", prefix, line);
+        if (n < 0 || (size_t)n >= sizeof src) {
+            fprintf(stderr, "path too long: %s/%s\n", prefix, line);
+            failures++;
+            continue;
+        }
+
+        printf("Copying %s --> %s\n", src, line);
+        if (copy_file(src, line) == -1) {
+            fprintf(stderr, "failed to copy %s --> %s: %s\n",
+                    src, line, strerror(errno));
+            failures++;
+        }
+    }
+
+    if (ferror(fp)) { perror("fgets"); failures++; }
+    fclose(fp);
+    return failures ? -1 : 0;
+}
+
+int remove_from_list(const char *list_path) {
+    FILE *fp = fopen(list_path, "r");
+    if (fp == NULL) { perror("fopen list"); return -1; }
+
+    char line[PATH_MAX];
+    int failures = 0;
+
+    while (fgets(line, sizeof line, fp) != NULL) {
+        /* strip trailing newline / carriage return */
+        size_t len = strlen(line);
+        while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r')) {
+            line[--len] = '\0';
+        }
+        if (len == 0) continue; /* skip blank lines */
+
+        if (unlink(line) == -1) {
+            fprintf(stderr, "failed to delete %s: %s\n", line, strerror(errno));
+            failures++;
+        }
+    }
+
+    if (ferror(fp)) { perror("fgets"); failures++; }
+    fclose(fp);
+    return failures ? -1 : 0;
+}
