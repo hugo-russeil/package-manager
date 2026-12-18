@@ -131,6 +131,14 @@ static void register_build(const char *path, int level, FILE *out) {
     char children[64][1024];
     int nchildren = 0;
 
+    /* Stores prefix len. */
+    static size_t root_len = 0;
+    static int initialized = 0;
+    if (!initialized) {
+        root_len = strlen(path);
+        initialized = 1;
+    }
+
     while ((dir = readdir(d)) != NULL) {
         if (dir->d_name[0] == '.') continue;
 
@@ -143,7 +151,7 @@ static void register_build(const char *path, int level, FILE *out) {
         if (S_ISDIR(st.st_mode)) {
             snprintf(children[nchildren++], 1024, "%s", d_path);
         } else {
-            fprintf(out, "%s\n", d_path);
+            fprintf(out, "%s\n", d_path + root_len);
             printed = 1;
         }
     }
@@ -151,7 +159,7 @@ static void register_build(const char *path, int level, FILE *out) {
 
     if (!printed && nchildren == 0) {
         /* empty directory: register it */
-        fprintf(out, "%s/\n", path);
+        fprintf(out, "%s/\n", path + root_len);
     }
 
     for (int i = 0; i < nchildren; i++) {
