@@ -97,10 +97,38 @@ static int check_build_target(void) {
     } return 0;
 }
 
+static int make(void) {
+    printf("Building...\n");
+    char *args[] = {
+        "make", 
+        "DESTDIR=/tmp/build",
+        "install",
+        NULL
+    };
+
+    pid_t pid = fork();
+    if (pid == 0) {
+        execvp("make", args);
+        perror("execvp");
+        _exit(127);
+    }
+
+    int status;
+    waitpid(pid, &status, 0);
+
+    if(status) {
+        fprintf(stderr, "Build failed.\n");
+        return 1;
+    } return 0;
+}
+
 void build_pkg(char *path) {
     extract(path);
+    remove(path);
     chdir("build");
     if(check_build_target()) return;
+
+    make();
 
     chdir("..");
     remove_tree("build");
