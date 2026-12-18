@@ -4,6 +4,9 @@
  * @brief Define a package's manifest structure.
  */
 
+#ifndef MANIFEST_H
+#define MANIFEST_H
+
 typedef struct {
     unsigned int major;
     unsigned int minor;
@@ -22,3 +25,5 @@ typedef struct {
  * @return An allocated manifest object containing the read data.
  */
 manifest *parse_manifest(char *path);
+
+#endif /* MANIFEST_H */

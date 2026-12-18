@@ -4,6 +4,9 @@
  * @brief Provides user command resolution.
  */
 
+#ifndef INPUT_H
+#define INPUT_H
+
 /**
  * @brief Reads the arguments passed by the user,
  *        and calls on the appropriate procedures.
@@ -12,3 +15,5 @@
  * @return
  */
 int resolve_cmd(int argc, char **argv);
+
+#endif /* INPUT_H */
