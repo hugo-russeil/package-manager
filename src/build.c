@@ -43,7 +43,7 @@ static int check_build_target(void) {
 
     if(status) {
         fprintf(stderr, "No make install target found.\n");
-        return 1;
+        return -1;
     } return 0;
 }
 
@@ -68,7 +68,7 @@ static int make(void) {
 
     if(status) {
         fprintf(stderr, "Build failed.\n");
-        return 1;
+        return -1;
     } return 0;
 }
 

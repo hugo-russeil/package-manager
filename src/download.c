@@ -35,12 +35,12 @@ int download_from_url(char* url, char* target_path) {
     FILE *fp;
     CURLcode res;
     curl = curl_easy_init();
-    if (!curl) return 1;
+    if (!curl) return -1;
 
     fp = fopen(target_path, "wb");
     if (!fp) {
         curl_easy_cleanup(curl);
-        return 1;
+        return -1;
     }
 
     curl_easy_setopt(curl, CURLOPT_URL, url);
@@ -54,7 +54,7 @@ int download_from_url(char* url, char* target_path) {
 
     if (res != CURLE_OK) {
         remove(target_path);
-        return 1;
+        return -1;
     }
 
     #else
@@ -81,7 +81,7 @@ int download_from_url(char* url, char* target_path) {
     if (WIFEXITED(status)) {
         return WEXITSTATUS(status);
     } else {
-        return 1;
+        return -1;
     }
 
     #endif

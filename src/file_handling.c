@@ -44,7 +44,7 @@ int extract(char *path, char* name) {
 
     if(status) {
         fprintf(stderr, "Couldn't open up %s.\n", path);
-        return 1;
+        return -1;
     } return 0;
 }
 

@@ -15,7 +15,7 @@
 int main(int argc, char** argv) {
     if (argc < 2) {
         fprintf(stderr, "Usage: %s [option] command\n", argv[0]);
-        return 1;
+        return -1;
     }
 
     resolve_cmd(argc, argv);

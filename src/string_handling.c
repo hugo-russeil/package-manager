@@ -12,7 +12,7 @@
 #include "string_handling.h"
 
 int url_filename(const char *url, char *out, size_t out_size) {
-    if (!url || !out || out_size == 0) return 1;
+    if (!url || !out || out_size == 0) return -1;
 
     const char *path_end = url + strlen(url);
     const char *q = strchr(url, '?');
@@ -29,7 +29,7 @@ int url_filename(const char *url, char *out, size_t out_size) {
     size_t len = (size_t)(path_end - name);
 
     if (len == 0 || len >= out_size)
-        return 1;
+        return -1;
 
     memcpy(out, name, len);
     out[len] = '\0';
@@ -46,6 +46,6 @@ void trim_at_dash(char *name) {
 int make_path(const char *dir, const char *name, char *out, size_t out_size) {
     int n = snprintf(out, out_size, "%s/%s", dir, name);
     if (n < 0 || (size_t)n >= out_size)
-        return 1;
+        return -1;
     return 0;
 }

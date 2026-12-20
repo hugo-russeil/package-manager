@@ -17,7 +17,7 @@ int resolve_cmd(int argc, char **argv) {
     if(!strcmp(argv[1], "install")) {
         if(geteuid()) {
             fprintf(stderr, "Install operations require root privileges.\n");
-            return 1;
+            return -1;
         }
 
         char name[256];
@@ -25,7 +25,7 @@ int resolve_cmd(int argc, char **argv) {
 
         if(download_from_url(argv[2], name)) {
             fprintf(stderr, "Download failed.\n");
-            return 1;
+            return -1;
         }
 
         build_pkg(name);
@@ -34,7 +34,7 @@ int resolve_cmd(int argc, char **argv) {
     else if(!strcmp(argv[1], "remove")) {
         if(geteuid()) {
             fprintf(stderr, "Remove operations require root privileges.\n");
-            return 1;
+            return -1;
         }
         if(remove_package(argv[2])) {
             printf("Couldn't remove package %s.\n", argv[2]);
