@@ -52,6 +52,7 @@ static int make(void) {
     char *args[] = {
         "make", 
         "DESTDIR=/tmp/build",
+        "prefix=/usr",
         "install",
         NULL
     };
