@@ -20,15 +20,19 @@ int resolve_cmd(int argc, char **argv) {
             return -1;
         }
 
-        char name[256];
-        url_filename(argv[2], name, sizeof name);
+        if (access(argv[2], F_OK)) {    /* Check if argv[2] is a local file. */
+            char name[256];
+            url_filename(argv[2], name, sizeof name);
 
-        if(download_from_url(argv[2], name)) {
-            fprintf(stderr, "Download failed.\n");
-            return -1;
+            if(download_from_url(argv[2], name)) {
+                fprintf(stderr, "Download failed.\n");
+                return -1;
+            }
+            build_pkg(name);
+        } else {
+            build_pkg(argv[2]);
         }
 
-        build_pkg(name);
     }
 
     else if(!strcmp(argv[1], "remove")) {
