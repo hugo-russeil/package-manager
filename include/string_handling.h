@@ -4,6 +4,9 @@
  * @brief Provides filenames/paths handling utilities.
  */
 
+#ifndef STRING_HANDLING_H
+#define STRING_HANDLING_H
+
 /**
  * @brief Retrieves the package name from a URL.
  * @param[in] url The URL from which to extract the pkg name.
@@ -28,3 +31,5 @@ void trim_at_dash(char *name);
  * @return 0 in case of success, 1 otherwise.
  */
 int make_path(const char *dir, const char *name, char *out, size_t out_size);
+
+#endif /* STRING_HANDLING_H */
