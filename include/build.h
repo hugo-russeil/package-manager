@@ -8,8 +8,6 @@
 #ifndef BUILD_H
 #define BUILD_H
 
-#include "manifest.h"
-
 void build_pkg(char *path);
 
 #endif /* BUILD_H */
