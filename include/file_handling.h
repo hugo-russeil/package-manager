@@ -7,6 +7,8 @@
 #ifndef FILE_HANDLING_H
 #define FILE_HANDLING_H
 
+int extract(char *path, char *name);
+
 int remove_tree(const char *path);
 
 int copy_file(const char *src, const char *dst);
