@@ -53,7 +53,7 @@ int remove_tree(const char *path) {
     if (lstat(path, &st) != 0) return -1;
 
     if (!S_ISDIR(st.st_mode))
-        return unlink(path);
+        return remove(path);
 
     DIR *d = opendir(path);
     if (!d) return -1;
@@ -167,7 +167,7 @@ int remove_from_list(const char *list_path) {
         }
         if (len == 0) continue; /* skip blank lines */
 
-        if (unlink(line) == -1) {
+        if (remove(line) == -1) {
             fprintf(stderr, "failed to delete %s: %s\n", line, strerror(errno));
             failures++;
         }
