@@ -21,7 +21,33 @@
 
 #include "build.h"
 #include "file_handling.h"
-#include "string_handling.h"
+
+static int extract(char *path) {
+    mkdir("build", 0777);
+
+    char *args[] = {
+        "tar", "xvf",
+        path, "-C",
+        "build",
+        "--strip-components=1",
+        NULL
+    };
+
+    pid_t pid = fork();
+    if (pid == 0) {
+        execvp("tar", args);
+        perror("execvp");
+        _exit(127);
+    }
+
+    int status;
+    waitpid(pid, &status, 0);
+
+    if(status) {
+        fprintf(stderr, "Couldn't open up %s.\n", path);
+        return 1;
+    } return 0;
+}
 
 static int check_build_target(void) {
     printf("Checking for a build target...\n");
@@ -119,29 +145,22 @@ static void register_build(const char *path, int level, FILE *out) {
 }
 
 void build_pkg(char *path) {
-
-    char *name = strdup(path);
-    trim_at_dash(name);
-
-    extract(path, name);
+    extract(path);
     remove(path);
-    chdir(name);
+    chdir("build");
     if(check_build_target()) return;
     make();
     chdir("..");
-    remove_tree(name);
-
-    char reg_path[256];
-    make_path("/var/lib/pkg", name, reg_path, sizeof reg_path);
+    remove_tree("build");
 
     FILE *fp;
-    fp = fopen(reg_path, "wb");
+    fp = fopen("./pack", "wb");
     if (!fp) {
         return;
     } register_build("/tmp/build", 0, fp);
     fclose(fp);
 
-    if (copy_from_list("/tmp/build", reg_path) == -1) {
+    if (copy_from_list("/tmp/build", "./pack") == -1) {
         fprintf(stderr, "At least one copy failed.\n");
     }
 }

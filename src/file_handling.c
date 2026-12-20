@@ -21,33 +21,6 @@
 
 #include "file_handling.h"
 
-int extract(char *path, char* name) {
-    mkdir(name, 0777);
-
-    char *args[] = {
-        "tar", "xvf",
-        path, "-C",
-        name,
-        "--strip-components=1",
-        NULL
-    };
-
-    pid_t pid = fork();
-    if (pid == 0) {
-        execvp("tar", args);
-        perror("execvp");
-        _exit(127);
-    }
-
-    int status;
-    waitpid(pid, &status, 0);
-
-    if(status) {
-        fprintf(stderr, "Couldn't open up %s.\n", path);
-        return 1;
-    } return 0;
-}
-
 int remove_tree(const char *path) {
     struct stat st;
     if (lstat(path, &st) != 0) return -1;

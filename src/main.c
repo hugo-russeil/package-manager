@@ -11,6 +11,7 @@
 
 #include "download.h"
 #include "input.h"
+#include "manifest.h"
 
 int main(int argc, char** argv) {
     if (argc != 3) {
