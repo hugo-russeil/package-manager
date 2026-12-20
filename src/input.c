@@ -10,6 +10,7 @@
 
 #include "build.h"
 #include "download.h"
+#include "package_management.h"
 #include "string_handling.h"
 
 int resolve_cmd(int argc, char **argv) {
@@ -35,6 +36,9 @@ int resolve_cmd(int argc, char **argv) {
             fprintf(stderr, "Remove operations require root privileges.\n");
             return 1;
         }
+        if(remove_package(argv[2])) {
+            printf("Couldn't remove package %s.\n", argv[2]);
+        } else printf("Successfully removed package %s.\n", argv[2]);
     }
 
     return 0;

@@ -6,7 +6,9 @@
 
 #define _POSIX_C_SOURCE 200809L
 
+#include <stdio.h>
 #include <string.h>
+#include <stddef.h>
 #include "string_handling.h"
 
 int url_filename(const char *url, char *out, size_t out_size) {

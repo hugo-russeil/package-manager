@@ -13,7 +13,7 @@
 #include "input.h"
 
 int main(int argc, char** argv) {
-    if (argc != 3) {
+    if (argc < 2) {
         fprintf(stderr, "Usage: %s [option] command\n", argv[0]);
         return 1;
     }

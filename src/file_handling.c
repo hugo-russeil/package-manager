@@ -170,7 +170,7 @@ int remove_from_list(const char *list_path) {
         if (remove(line) == -1) {
             fprintf(stderr, "failed to delete %s: %s\n", line, strerror(errno));
             failures++;
-        }
+        } else printf("Removing %s\n", line);
     }
 
     if (ferror(fp)) { perror("fgets"); failures++; }
