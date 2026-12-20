@@ -14,4 +14,9 @@
  */
 int remove_package(char *name);
 
+/**
+ * @brief Lists installed packages.
+ */
+void list_packages(void);
+
 #endif /* PACKAGE_MANAGEMENT_H */

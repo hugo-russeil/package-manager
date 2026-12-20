@@ -5,6 +5,8 @@
  */
 
 #include <stddef.h>
+#include <stdio.h>
+#include <dirent.h>
 
 #include "file_handling.h"
 #include "package_management.h"
@@ -14,5 +16,22 @@ int remove_package(char *name) {
     char reg_path[256];
     make_path("/var/lib/pkg", name, reg_path, sizeof reg_path);
 
-    return remove_from_list(reg_path);
+    int res = remove_from_list(reg_path);
+    remove(reg_path);
+    return res;
+}
+
+void list_packages(void) {
+    DIR *d = opendir("/var/lib/pkg");
+    if(d == NULL) return;
+    struct dirent * dir;
+
+    while ((dir = readdir(d)) != NULL) {
+        if(dir->d_name[0] == '.') continue;
+
+        if(dir->d_type != 4) {
+            printf("%s\n", dir->d_name);
+        }
+    }
+    closedir(d);
 }

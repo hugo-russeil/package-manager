@@ -41,5 +41,9 @@ int resolve_cmd(int argc, char **argv) {
         } else printf("Successfully removed package %s.\n", argv[2]);
     }
 
+    else if(!strcmp(argv[1], "list")) {
+        list_packages();
+    }
+
     return 0;
 }
