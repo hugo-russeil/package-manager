@@ -128,4 +128,6 @@ void build_pkg(char *path, char *receipe) {
     if (copy_from_list("/tmp/build", reg_path) == -1) {
         fprintf(stderr, "At least one copy failed.\n");
     }
+
+    remove_tree("/tmp/build");
 }
