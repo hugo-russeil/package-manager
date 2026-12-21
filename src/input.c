@@ -11,6 +11,7 @@
 #include "build.h"
 #include "download.h"
 #include "package_management.h"
+#include "receipe.h"
 #include "string_handling.h"
 
 int resolve_cmd(int argc, char **argv) {
@@ -20,19 +21,17 @@ int resolve_cmd(int argc, char **argv) {
             return -1;
         }
 
-        if (access(argv[2], F_OK)) {    /* Check if argv[2] is a local file. */
-            char name[256];
-            url_filename(argv[2], name, sizeof name);
+        if (!access(argv[2], F_OK)) {   /* Check if argv[2] is a local file. */
+            receipe *rec = parse_receipe(argv[2]);
 
-            if(download_from_url(argv[2], name)) {
+            if(download_from_url(rec->path, rec->name)) {
                 fprintf(stderr, "Download failed.\n");
                 return -1;
             }
-            build_pkg(name);
+            build_pkg(rec->name, argv[2]);
         } else {
-            build_pkg(argv[2]);
+            fprintf(stderr, "Couldn't find %s.\n", argv[2]);
         }
-
     }
 
     else if(!strcmp(argv[1], "remove")) {

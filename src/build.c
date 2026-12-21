@@ -23,43 +23,17 @@
 #include "file_handling.h"
 #include "string_handling.h"
 
-static int check_build_target(void) {
-    printf("Checking for a build target...\n");
-    char *args[] = {
-        "make", "-n",
-        "install",
-        NULL
-    };
-
-    pid_t pid = fork();
-    if (pid == 0) {
-        execvp("make", args);
-        perror("execvp");
-        _exit(127);
-    }
-
-    int status;
-    waitpid(pid, &status, 0);
-
-    if(status) {
-        fprintf(stderr, "No make install target found.\n");
-        return -1;
-    } return 0;
-}
-
 static int make(void) {
     printf("Building...\n");
     char *args[] = {
-        "make", 
-        "DESTDIR=/tmp/build",
-        "prefix=/usr",
-        "install",
+        "sh",
+        "receipe",
         NULL
     };
 
     pid_t pid = fork();
     if (pid == 0) {
-        execvp("make", args);
+        execvp("sh", args);
         perror("execvp");
         _exit(127);
     }
@@ -119,15 +93,24 @@ static void register_build(const char *path, int level, FILE *out) {
 
 }
 
-void build_pkg(char *path) {
+void build_pkg(char *path, char *receipe) {
 
     char *name = strdup(path);
     trim_at_dash(name);
 
     extract(path, name);
     remove(path);
+
+    if (receipe) {
+        char dst[512];
+        make_path(name, "receipe", dst, sizeof dst);
+
+        if (copy_file(receipe, dst) == -1) {
+            fprintf(stderr, "Copy of receipe failed.\n");
+        }
+    }
+
     chdir(name);
-    if(check_build_target()) return;
     make();
     chdir("..");
     remove_tree(name);
