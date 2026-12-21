@@ -146,7 +146,7 @@ int copy_from_list(const char *prefix, const char *list_path) {
 
         /* build source path: "<prefix>/<line>" */
         char src[PATH_MAX * 2];
-        int n = snprintf(src, sizeof src, "%s/%s", prefix, line);
+        int n = snprintf(src, sizeof src, "%s%s", prefix, line);
         if (n < 0 || (size_t)n >= sizeof src) {
             fprintf(stderr, "path too long: %s/%s\n", prefix, line);
             failures++;
