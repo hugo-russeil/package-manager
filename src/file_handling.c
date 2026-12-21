@@ -81,27 +81,41 @@ int remove_tree(const char *path) {
 int copy_file(const char *src, const char *dst) {
     struct stat st;
 
-    int in = open(src, O_RDONLY);
-    if (in == -1) { perror("open src"); return -1; }
-
-    if (fstat(in, &st) == -1) { perror("fstat"); close(in); return -1; }
+    if (lstat(src, &st) == -1) {
+        perror("lstat");
+        return -1;
+    }
 
     if (S_ISLNK(st.st_mode)) {
         char target[PATH_MAX];
         ssize_t len = readlink(src, target, sizeof target - 1);
-        if (len == -1) { perror("readlink"); close(in); return -1; }
+        if (len == -1) {
+            perror("readlink");
+            return -1;
+        }
         target[len] = '\0';
-        close(in);
         unlink(dst);
-        if (symlink(target, dst) == -1) { perror("symlink"); return -1; }
+        if (symlink(target, dst) == -1) {
+            perror("symlink");
+            return -1;
+        }
         if (lchown(dst, st.st_uid, st.st_gid) == -1) perror("lchown");
         return 0;
+    }
+
+    int in = open(src, O_RDONLY);
+    if (in == -1) {
+        perror("open src");
+        return -1;
     }
 
     unlink(dst);
 
     int out = open(dst, O_WRONLY | O_CREAT | O_EXCL, 0600);
-    if (out == -1) { perror("open dst"); close(in); return -1; }
+    if (out == -1) {
+        perror("open dst");
+        close(in); return -1;
+    }
 
     char buf[65536];
     ssize_t n;
@@ -109,11 +123,21 @@ int copy_file(const char *src, const char *dst) {
         size_t written = 0;
         while (written < (size_t)n) {
             ssize_t w = write(out, buf + written, (size_t)n - written);
-            if (w == -1) { perror("write"); close(in); close(out); return -1; }
+            if (w == -1) {
+                perror("write");
+                close(in);
+                close(out);
+                return -1;
+            }
             written += (size_t)w;
         }
     }
-    if (n == -1) { perror("read"); close(in); close(out); return -1; }
+    if (n == -1) {
+        perror("read");
+        close(in);
+        close(out);
+        return -1;
+    }
 
     if (fchown(out, st.st_uid, st.st_gid) == -1) perror("fchown");
     if (fchmod(out, st.st_mode & 07777) == -1) perror("fchmod");
@@ -125,7 +149,10 @@ int copy_file(const char *src, const char *dst) {
     if (futimens(out, times) == -1) perror("futimens");
 
     close(in);
-    if (close(out) == -1) { perror("close out"); return -1; }
+    if (close(out) == -1) {
+        perror("close out");
+        return -1;
+    }
     return 0;
 }
 
