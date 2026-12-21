@@ -81,12 +81,26 @@ int remove_tree(const char *path) {
 int copy_file(const char *src, const char *dst) {
     struct stat st;
 
-    if (stat(src, &st) == -1) { perror("stat"); return -1; }
-
     int in = open(src, O_RDONLY);
     if (in == -1) { perror("open src"); return -1; }
 
-    int out = open(dst, O_WRONLY | O_CREAT | O_TRUNC, st.st_mode & 07777);
+    if (fstat(in, &st) == -1) { perror("fstat"); close(in); return -1; }
+
+    if (S_ISLNK(st.st_mode)) {
+        char target[PATH_MAX];
+        ssize_t len = readlink(src, target, sizeof target - 1);
+        if (len == -1) { perror("readlink"); close(in); return -1; }
+        target[len] = '\0';
+        close(in);
+        unlink(dst);
+        if (symlink(target, dst) == -1) { perror("symlink"); return -1; }
+        if (lchown(dst, st.st_uid, st.st_gid) == -1) perror("lchown");
+        return 0;
+    }
+
+    unlink(dst);
+
+    int out = open(dst, O_WRONLY | O_CREAT | O_EXCL, 0600);
     if (out == -1) { perror("open dst"); close(in); return -1; }
 
     char buf[65536];
@@ -101,17 +115,17 @@ int copy_file(const char *src, const char *dst) {
     }
     if (n == -1) { perror("read"); close(in); close(out); return -1; }
 
-    if (fchmod(out, st.st_mode & 07777) == -1) { perror("fchmod"); }
-    if (fchown(out, st.st_uid, st.st_gid) == -1) { perror("fchown"); }
+    if (fchown(out, st.st_uid, st.st_gid) == -1) perror("fchown");
+    if (fchmod(out, st.st_mode & 07777) == -1) perror("fchmod");
 
     struct timespec times[2] = {
         { st.st_atim.tv_sec, st.st_atim.tv_nsec },
         { st.st_mtim.tv_sec, st.st_mtim.tv_nsec }
     };
-    if (futimens(out, times) == -1) { perror("futimens"); }
+    if (futimens(out, times) == -1) perror("futimens");
 
     close(in);
-    close(out);
+    if (close(out) == -1) { perror("close out"); return -1; }
     return 0;
 }
 
