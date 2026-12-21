@@ -24,7 +24,7 @@ int resolve_cmd(int argc, char **argv) {
         if (!access(argv[2], F_OK)) {   /* Check if argv[2] is a local file. */
             recipe *rec = parse_recipe(argv[2]);
 
-            if(download_from_url(rec->path, rec->name)) {
+            if(download_from_url(rec->path, rec->file)) {
                 fprintf(stderr, "Download failed.\n");
                 return -1;
             }
