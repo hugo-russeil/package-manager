@@ -8,6 +8,8 @@
 #ifndef BUILD_H
 #define BUILD_H
 
-void build_pkg(char *path, char *receipe);
+#include "receipe.h"
+
+void build_pkg(receipe *rec, char *receipe);
 
 #endif /* BUILD_H */

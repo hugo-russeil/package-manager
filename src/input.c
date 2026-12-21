@@ -28,7 +28,7 @@ int resolve_cmd(int argc, char **argv) {
                 fprintf(stderr, "Download failed.\n");
                 return -1;
             }
-            build_pkg(rec->name, argv[2]);
+            build_pkg(rec, argv[2]);
         } else {
             fprintf(stderr, "Couldn't find %s.\n", argv[2]);
         }

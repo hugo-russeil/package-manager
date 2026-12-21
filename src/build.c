@@ -93,30 +93,27 @@ static void register_build(const char *path, int level, FILE *out) {
 
 }
 
-void build_pkg(char *path, char *receipe) {
+void build_pkg(receipe *rec, char *receipe) {
 
-    char *name = strdup(path);
-    trim_at_dash(name);
-
-    extract(path, name);
-    remove(path);
+    extract(rec->path, rec->name);
+    remove(rec->path);
 
     if (receipe) {
         char dst[512];
-        make_path(name, "receipe", dst, sizeof dst);
+        make_path(rec->name, "receipe", dst, sizeof dst);
 
         if (copy_file(receipe, dst) == -1) {
             fprintf(stderr, "Copy of receipe failed.\n");
         }
     }
 
-    chdir(name);
+    chdir(rec->name);
     make();
     chdir("..");
-    remove_tree(name);
+    remove_tree(rec->name);
 
     char reg_path[256];
-    make_path("/var/lib/pkg", name, reg_path, sizeof reg_path);
+    make_path("/var/lib/pkg", rec->name, reg_path, sizeof reg_path);
 
     FILE *fp;
     fp = fopen(reg_path, "wb");

@@ -8,12 +8,6 @@
 #define STRING_HANDLING_H
 
 /**
- * @brief Trims a package name at the first dash found.
- * @param[in,out] name The name to be trimmed.
- */
-void trim_at_dash(char *name);
-
-/**
  * @brief Creates a path by concatenating <dir>/<name>.
  * @param[in] dir Path of the directory to append a name to.
  * @param[in] name Name of the file to append at the end of the path.
