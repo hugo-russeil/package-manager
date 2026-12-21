@@ -38,8 +38,14 @@ recipe *parse_recipe(char *path) {
 
     recipe *rec = malloc(sizeof(recipe));
 
-    rec->name = read_value(fp, "FILE");
+    rec->name = read_value(fp, "NAME");
     if(!rec->name) {
+        fprintf(stderr, "Couldn't resolve NAME field from %s\n", path);
+        return NULL;
+    }
+
+    rec->file = read_value(fp, "FILE");
+    if(!rec->file) {
         fprintf(stderr, "Couldn't resolve FILE field from %s\n", path);
         return NULL;
     }

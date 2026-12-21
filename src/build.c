@@ -95,8 +95,8 @@ static void register_build(const char *path, int level, FILE *out) {
 
 void build_pkg(recipe *rec, char *recipe) {
 
-    extract(rec->path, rec->name);
-    remove(rec->path);
+    if(!extract(rec->file, rec->name)) return;
+    remove(rec->file);
 
     if (recipe) {
         char dst[512];
