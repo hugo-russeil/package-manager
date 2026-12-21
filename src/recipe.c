@@ -1,7 +1,7 @@
 /**
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * @file receipe.c
- * @brief Implements receipe parsing.
+ * @file recipe.c
+ * @brief Implements recipe parsing.
  */
 
 #define _POSIX_C_SOURCE 200809L
@@ -10,7 +10,7 @@
 #include <string.h>
 #include <stdlib.h> 
 
-#include "receipe.h"
+#include "recipe.h"
 
 static char *read_value(FILE *file, char const *target_key) {
     char line[256];
@@ -28,7 +28,7 @@ static char *read_value(FILE *file, char const *target_key) {
     return NULL;
 }
 
-receipe *parse_receipe(char *path) {
+recipe *parse_recipe(char *path) {
     FILE *fp;
     fp = fopen(path, "r");
     if (!fp) {
@@ -36,7 +36,7 @@ receipe *parse_receipe(char *path) {
         return NULL;
     }
 
-    receipe *rec = malloc(sizeof(receipe));
+    recipe *rec = malloc(sizeof(recipe));
 
     rec->name = read_value(fp, "FILE");
     if(!rec->name) {

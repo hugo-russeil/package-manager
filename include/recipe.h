@@ -1,11 +1,11 @@
 /**
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * @file receipe.h
+ * @file recipe.h
  * @brief Define a package's receip structure.
  */
 
-#ifndef RECEIPE_H
-#define RECEIPE_H
+#ifndef RECIPE_H
+#define RECIPE_H
 
 typedef struct {
     unsigned int major;
@@ -17,13 +17,13 @@ typedef struct {
     char *name;     /* The package's name. */
     version ver;    /* The package's version. */
     char *path;     /* Path to fetch the package from (url). */
-} receipe;
+} recipe;
 
 /**
- * @brief parses a receipe file.
- * @param path Path to the receipe file to parse.
- * @return An allocated receipe object containing the read data.
+ * @brief parses a recipe file.
+ * @param path Path to the recipe file to parse.
+ * @return An allocated recipe object containing the read data.
  */
-receipe *parse_receipe(char *path);
+recipe *parse_recipe(char *path);
 
-#endif /* RECEIPE_H */
+#endif /* RECIPE_H */

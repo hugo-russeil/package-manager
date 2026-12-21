@@ -27,7 +27,7 @@ static int make(void) {
     printf("Building...\n");
     char *args[] = {
         "sh",
-        "receipe",
+        "recipe",
         NULL
     };
 
@@ -93,17 +93,17 @@ static void register_build(const char *path, int level, FILE *out) {
 
 }
 
-void build_pkg(receipe *rec, char *receipe) {
+void build_pkg(recipe *rec, char *recipe) {
 
     extract(rec->path, rec->name);
     remove(rec->path);
 
-    if (receipe) {
+    if (recipe) {
         char dst[512];
-        make_path(rec->name, "receipe", dst, sizeof dst);
+        make_path(rec->name, "recipe", dst, sizeof dst);
 
-        if (copy_file(receipe, dst) == -1) {
-            fprintf(stderr, "Copy of receipe failed.\n");
+        if (copy_file(recipe, dst) == -1) {
+            fprintf(stderr, "Copy of recipe failed.\n");
         }
     }
 

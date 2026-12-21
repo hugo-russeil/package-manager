@@ -4,7 +4,7 @@ Build from source package manager built for LFS.
 
 ## Description
 
-This is a build from source package manager designed for minimal systems, such as Linux From Scratch, which is my usecase. The objective is to be able to track and easily remove installed packages. It is however not intended to take away the "do it yourself" aspect of the LFS experience: the installation process works through "receipes", which are basically shell scripts, defining how to build the packages. It up to you to write these receipes, and thus define exactly how the packages should be built. This program is mostly intended to be helpful for managing already installed packages.
+This is a build from source package manager designed for minimal systems, such as Linux From Scratch, which is my usecase. The objective is to be able to track and easily remove installed packages. It is however not intended to take away the "do it yourself" aspect of the LFS experience: the installation process works through "recipes", which are basically shell scripts, defining how to build the packages. It up to you to write these recipes, and thus define exactly how the packages should be built. This program is mostly intended to be helpful for managing already installed packages.
 
 ## Getting Started
 
@@ -18,7 +18,7 @@ This program has an optional dependency on `libcurl`, which it uses to download 
 
 - `Python3`, to download packages in case `libcurl` is unavailable.
 - `tar`, to be able to decompress source tarballs.
-- Any shell, in order to interpret receipes. (It is then up to you to adapt your receipes to be compatible with your shell of choice.)
+- Any shell, in order to interpret recipes. (It is then up to you to adapt your recipes to be compatible with your shell of choice.)
 
 These dependencies should already be satisfied on a minimal LFS system.
 
@@ -40,7 +40,7 @@ make install
 
 To run this program, invoke it from the terminal, passing in arguments, such as :
 ```
-pkg install <path/to/receipe>
+pkg install <path/to/recipe>
 ```
 ```
 pkg remove <package>

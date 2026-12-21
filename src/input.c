@@ -11,7 +11,7 @@
 #include "build.h"
 #include "download.h"
 #include "package_management.h"
-#include "receipe.h"
+#include "recipe.h"
 #include "string_handling.h"
 
 int resolve_cmd(int argc, char **argv) {
@@ -22,7 +22,7 @@ int resolve_cmd(int argc, char **argv) {
         }
 
         if (!access(argv[2], F_OK)) {   /* Check if argv[2] is a local file. */
-            receipe *rec = parse_receipe(argv[2]);
+            recipe *rec = parse_recipe(argv[2]);
 
             if(download_from_url(rec->path, rec->name)) {
                 fprintf(stderr, "Download failed.\n");
