@@ -139,7 +139,10 @@ int copy_file(const char *src, const char *dst) {
         return -1;
     }
 
-    if (fchown(out, st.st_uid, st.st_gid) == -1) perror("fchown");
+    if (fchown(out, st.st_uid, st.st_gid) == -1) {
+        perror("fchown");
+        st.st_mode &= ~(S_ISUID | S_ISGID);
+    }
     if (fchmod(out, st.st_mode & 07777) == -1) perror("fchmod");
 
     struct timespec times[2] = {
