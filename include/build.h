@@ -10,6 +10,11 @@
 
 #include "recipe.h"
 
+/**
+ * @brief Builds a package from a recipe.
+ * @param rec Pointer to the recipe object.
+ * @param recipe Path to the recipe file.
+ */
 void build_pkg(recipe *rec, char *recipe);
 
 #endif /* BUILD_H */
