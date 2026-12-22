@@ -17,4 +17,13 @@
  */
 int make_path(const char *dir, const char *name, char *out, size_t out_size);
 
+/**
+ * @brief Retrieves the package name from a URL.
+ * @param[in] url The URL from which to extract the pkg name.
+ * @param[out] out Output buffer to write the retrieved name to.
+ * @param[in] out_size Size of the output buffer.
+ * @return 0 in case of success, -1 otherwise.
+ */
+int url_filename(const char *url, char *out, size_t out_size);
+
 #endif /* STRING_HANDLING_H */

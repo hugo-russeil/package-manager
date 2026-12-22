@@ -14,10 +14,12 @@ typedef struct {
 } version;
 
 typedef struct {
-    version ver;    /* The package's version. */
-    char *name;     /* The package's name. */
-    char *file;     /* The tarball file name. */
-    char *path;     /* Path to fetch the package from (url). */
+    version ver;        /* The package's version. */
+    char *name;         /* The package's name. */
+    char *file;         /* The tarball file name. */
+    char *path;         /* Path to fetch the package from (url). */
+    char **patches;     /* Paths to required patches, if any. */
+    int patches_count;  /* Number of required patches. */
 } recipe;
 
 /**

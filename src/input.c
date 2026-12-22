@@ -28,6 +28,14 @@ int resolve_cmd(int argc, char **argv) {
                 fprintf(stderr, "Download failed.\n");
                 return -1;
             }
+            for(int i = 0; i < rec->patches_count; i++) {
+                char name[128];
+                url_filename(rec->patches[i], name, sizeof name);
+                if(download_from_url(rec->patches[i], name)) {
+                    fprintf(stderr, "Download failed.\n");
+                    return -1;
+                }
+            }
             build_pkg(rec, argv[2]);
         } else {
             fprintf(stderr, "Couldn't find %s.\n", argv[2]);

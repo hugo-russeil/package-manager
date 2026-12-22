@@ -56,6 +56,18 @@ recipe *parse_recipe(char *path) {
         return NULL;
     }
 
+    rec->patches = NULL;
+    rec->patches_count = 0;
+    char *patch;
+
+    while((patch = read_value(fp, "PATCH")) != NULL) {
+        rec->patches = realloc(
+            rec->patches,
+            (sizeof *rec->patches) * (rec->patches_count + 1)
+        );
+        rec->patches[rec->patches_count++] = patch;
+    }
+
     printf("%s\n", rec->name);
     return rec;
 }
