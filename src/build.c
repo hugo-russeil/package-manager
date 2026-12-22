@@ -116,7 +116,7 @@ void build_pkg(recipe *rec, char *recipe) {
     remove_tree(rec->name);
 
     char reg_path[256];
-    make_path("/var/lib/pkg", rec->name, reg_path, sizeof reg_path);
+    make_path("/var/db/pkg", rec->name, reg_path, sizeof reg_path);
 
     FILE *fp;
     fp = fopen(reg_path, "wb");

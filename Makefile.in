@@ -102,14 +102,14 @@ PROG = pkg
 INSTALL_PROGRAM_STRIP = @INSTALL_PROGRAM_STRIP@
 
 install: $(BUILD)
-	install -d -m 0750 $(DESTDIR)/var/lib/$(PROG)
+	install -d -m 0750 $(DESTDIR)/var/db/$(PROG)
 	$(INSTALL_PROGRAM_STRIP) $(BUILD) $(DESTDIR)$(bindir)/$(PROG)
 
 uninstall:
 	rm -f $(DESTDIR)$(bindir)/$(PROG)
-	@rmdir $(DESTDIR)/var/lib/$(PROG) 2>/dev/null || \
+	@rmdir $(DESTDIR)/var/db/$(PROG) 2>/dev/null || \
 		printf "\033[1;33mwarning: %s not removed as it is not empty\033[0m\n" \
-    "$(DESTDIR)/var/lib/$(PROG)"
+    "$(DESTDIR)/var/db/$(PROG)"
 
 # =============================================================
 # Cleanup

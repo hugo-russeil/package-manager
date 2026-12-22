@@ -14,7 +14,7 @@
 
 int remove_package(char *name) {
     char reg_path[256];
-    make_path("/var/lib/pkg", name, reg_path, sizeof reg_path);
+    make_path("/var/db/pkg", name, reg_path, sizeof reg_path);
 
     int res = remove_from_list(reg_path);
     remove(reg_path);
@@ -22,7 +22,7 @@ int remove_package(char *name) {
 }
 
 void list_packages(void) {
-    DIR *d = opendir("/var/lib/pkg");
+    DIR *d = opendir("/var/db/pkg");
     if(d == NULL) return;
     struct dirent * dir;
 
