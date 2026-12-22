@@ -66,6 +66,7 @@ static void register_build(const char *path, int level, FILE *out) {
 
     while ((dir = readdir(d)) != NULL) {
         if (dir->d_name[0] == '.') continue;
+        /* TODO: this skips over dotfiles. */
 
         char d_path[1024];
         snprintf(d_path, sizeof(d_path), "%s/%s", path, dir->d_name);

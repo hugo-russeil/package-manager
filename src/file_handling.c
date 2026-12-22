@@ -211,6 +211,17 @@ int remove_from_list(const char *list_path) {
         }
         if (len == 0) continue; /* skip blank lines */
 
+        struct stat st;
+        if (lstat(line, &st) == -1) {
+            if (errno == ENOENT) {
+                printf("Skipping %s (already absent)\n", line);
+                continue;
+            }
+            fprintf(stderr, "lstat %s: %s\n", line, strerror(errno));
+            failures++;
+            continue;
+        }
+
         if (line[0] != '/') {
             fprintf(stderr, "Entries must be absolute paths: %s\n", line);
             failures++;
@@ -221,13 +232,14 @@ int remove_from_list(const char *list_path) {
             fprintf(stderr, "Refusing to remove top-level path: %s\n", line);
             failures++;
             continue;
-        }
+        } /* TODO : this would accept to nuke /usr/bin and others. */
 
-        if (remove(line) == -1) {
-            if (errno == ENOENT) {
-                printf("Skipping %s (already absent)\n", line);
-                continue;
-            }
+        if (S_ISDIR(st.st_mode)) {
+            if (remove_tree(line) == -1) {  /* TODO : make this a purge flag. */
+                fprintf(stderr, "Failed to delete %s: %s\n", line, strerror(errno));
+                failures++;
+            } else printf("Removing %s\n", line);
+        }else if (remove(line) == -1) {
             fprintf(stderr, "Failed to delete %s: %s\n", line, strerror(errno));
             failures++;
         } else printf("Removing %s\n", line);
