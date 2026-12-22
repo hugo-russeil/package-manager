@@ -211,8 +211,24 @@ int remove_from_list(const char *list_path) {
         }
         if (len == 0) continue; /* skip blank lines */
 
+        if (line[0] != '/') {
+            fprintf(stderr, "Entries must be absolute paths: %s\n", line);
+            failures++;
+            continue;
+        }
+
+        if (strcmp(line, "/") == 0 || strchr(line + 1, '/') == NULL) {
+            fprintf(stderr, "Refusing to remove top-level path: %s\n", line);
+            failures++;
+            continue;
+        }
+
         if (remove(line) == -1) {
-            fprintf(stderr, "failed to delete %s: %s\n", line, strerror(errno));
+            if (errno == ENOENT) {
+                printf("Skipping %s (already absent)\n", line);
+                continue;
+            }
+            fprintf(stderr, "Failed to delete %s: %s\n", line, strerror(errno));
             failures++;
         } else printf("Removing %s\n", line);
     }
