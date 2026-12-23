@@ -1,7 +1,7 @@
 /**
  * SPDX-License-Identifier: AGPL-3.0-or-later
  * @file recipe.h
- * @brief Define a package's receip structure.
+ * @brief Define a package's recipe structure.
  */
 
 #ifndef RECIPE_H
