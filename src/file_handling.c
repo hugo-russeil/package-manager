@@ -249,3 +249,29 @@ int remove_from_list(const char *list_path) {
     fclose(fp);
     return failures ? -1 : 0;
 }
+
+int check_collisions_list(const char *list_path) {
+    FILE *fp = fopen(list_path, "r");
+    if (fp == NULL) { perror("fopen list"); return -1; }
+
+    char line[PATH_MAX];
+    int collisions = 0;
+
+    while (fgets(line, sizeof line, fp) != NULL) {
+        /* strip trailing newline / carriage return */
+        size_t len = strlen(line);
+        while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r')) {
+            line[--len] = '\0';
+        }
+        if (len == 0) continue; /* skip blank lines */
+
+        if (access(line, F_OK) == 0) {
+            printf("%s already exists.", line);
+            collisions++;
+        }
+    }
+
+    if (ferror(fp)) { perror("fgets"); collisions++; }
+    fclose(fp);
+    return collisions ? -1 : 0;
+}

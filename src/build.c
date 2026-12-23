@@ -125,6 +125,12 @@ void build_pkg(recipe *rec, char *recipe) {
     } register_build("/tmp/build", 0, fp);
     fclose(fp);
 
+    if(check_collisions_list(reg_path)) {
+        fprintf(stderr, "Collisions detected. Aborting.");
+        remove_tree("/tmp/build");
+        return;
+    }
+
     if (copy_from_list("/tmp/build", reg_path) == -1) {
         fprintf(stderr, "At least one copy failed.\n");
     }

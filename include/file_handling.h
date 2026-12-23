@@ -47,4 +47,11 @@ int copy_from_list(const char *prefix, const char *list_path);
  */
 int remove_from_list(const char *list_path);
 
+/**
+ * @brief Reads a list of files, and checks if any of them already exist.
+ * @param list_path Path to the list of files to check.
+ * @return 0 if no collision, -1 otherwise.
+ */
+int check_collisions_list(const char *list_path);
+
 #endif /* FILE_HANDLING_H */
