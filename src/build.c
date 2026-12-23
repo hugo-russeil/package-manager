@@ -126,7 +126,7 @@ void build_pkg(recipe *rec, char *recipe) {
     fclose(fp);
 
     if(check_collisions_list(reg_path)) {
-        fprintf(stderr, "Collisions detected. Aborting.");
+        fprintf(stderr, "Collisions detected. Aborting.\n");
         remove_tree("/tmp/build");
         return;
     }

@@ -266,7 +266,7 @@ int check_collisions_list(const char *list_path) {
         if (len == 0) continue; /* skip blank lines */
 
         if (access(line, F_OK) == 0) {
-            printf("%s already exists.", line);
+            printf("%s already exists.\n", line);
             collisions++;
         }
     }
