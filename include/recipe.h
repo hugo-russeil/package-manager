@@ -10,7 +10,7 @@
 #include "version.h"
 
 typedef struct {
-    version ver;        /* The package's version. */
+    version *ver;       /* The package's version. */
     char *name;         /* The package's name. */
     char *file;         /* The tarball file name. */
     char *path;         /* Path to fetch the package from (url). */

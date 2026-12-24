@@ -38,6 +38,13 @@ recipe *parse_recipe(char *path) {
 
     recipe *rec = malloc(sizeof(recipe));
 
+    char *version = read_value(fp, "VERSION");
+    rec->ver = parse_version(version);
+    if(!rec->ver) {
+        fprintf(stderr, "Couldn't resolve VERSION field from %s\n", path);
+        return NULL;
+    }
+
     rec->name = read_value(fp, "NAME");
     if(!rec->name) {
         fprintf(stderr, "Couldn't resolve NAME field from %s\n", path);
