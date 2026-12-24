@@ -7,11 +7,7 @@
 #ifndef RECIPE_H
 #define RECIPE_H
 
-typedef struct {
-    unsigned int major;
-    unsigned int minor;
-    unsigned int patch;
-} version;
+#include "version.h"
 
 typedef struct {
     version ver;        /* The package's version. */
