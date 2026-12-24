@@ -15,12 +15,14 @@
 version *parse_version(char *ver_string) {
     version *ver = malloc(sizeof(version));
 
-    ver->major = atoi(strtok(ver_string, " . "));
-    ver->minor = atoi(strtok(NULL, " . "));
-    ver->patch = atoi(strtok(NULL, " . "));
+    char *major = strtok(ver_string, " . ");
+    char *minor = strtok(NULL, " . ");
+    char *patch = strtok(NULL, " . ");
+    if(major == NULL || minor == NULL || patch == NULL) return NULL;
 
-    if(ver->major == NULL || ver->minor == NULL || ver->patch == NULL)
-        return NULL;
+    ver->major = atoi(major);
+    ver->minor = atoi(minor);
+    ver->patch = atoi(patch);
     return ver;
 }
 
