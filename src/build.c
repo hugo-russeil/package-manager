@@ -67,7 +67,7 @@ static void register_build(const char *path, int level, FILE *out, recipe *rec) 
     if(level == 0) {    /* Register build version. */
         fprintf(
             out, 
-            "#ver=%s.%s.%s\n",
+            "#ver=%d.%d.%d\n",
             rec->ver->major,
             rec->ver->minor,
             rec->ver->patch
