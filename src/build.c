@@ -47,7 +47,7 @@ static int make(void) {
     } return 0;
 }
 
-static void register_build(const char *path, int level, FILE *out) {
+static void register_build(const char *path, int level, FILE *out, recipe *rec) {
     DIR *d = opendir(path);
     if (d == NULL) return;
     struct dirent *dir;
@@ -64,6 +64,16 @@ static void register_build(const char *path, int level, FILE *out) {
         initialized = 1;
     }
 
+    if(level == 0) {    /* Register build version. */
+        fprintf(
+            out, 
+            "#ver=%s.%s.%s\n",
+            rec->ver->major,
+            rec->ver->minor,
+            rec->ver->patch
+        );
+    }
+
     while ((dir = readdir(d)) != NULL) {
         if (
             strcmp(dir->d_name, ".") == 0 ||
@@ -74,7 +84,7 @@ static void register_build(const char *path, int level, FILE *out) {
         snprintf(d_path, sizeof(d_path), "%s/%s", path, dir->d_name);
 
         struct stat st;
-        if (lstat(d_path, &st) != 0) continue;   /* skip broken symlinks */
+        if (lstat(d_path, &st) != 0) continue;   /* Skip broken symlinks. */
 
         if (S_ISDIR(st.st_mode)) {
             snprintf(children[nchildren++], 1024, "%s", d_path);
@@ -86,12 +96,12 @@ static void register_build(const char *path, int level, FILE *out) {
     closedir(d);
 
     if (!printed && nchildren == 0) {
-        /* empty directory: register it */
+        /* Empty directory: register it. */
         fprintf(out, "%s/\n", path + root_len);
     }
 
     for (int i = 0; i < nchildren; i++) {
-        register_build(children[i], level + 1, out);
+        register_build(children[i], level + 1, out, rec);
     }
 
 }
@@ -122,7 +132,7 @@ void build_pkg(recipe *rec, char *recipe) {
     fp = fopen(reg_path, "wb");
     if (!fp) {
         return;
-    } register_build("/tmp/build", 0, fp);
+    } register_build("/tmp/build", 0, fp, rec);
     fclose(fp);
 
     if(check_collisions_list(reg_path)) {

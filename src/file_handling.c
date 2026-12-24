@@ -172,7 +172,8 @@ int copy_from_list(const char *prefix, const char *list_path) {
         while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r')) {
             line[--len] = '\0';
         }
-        if (len == 0) continue; /* skip blank lines */
+        if (len == 0) continue;         /* Skip blank lines. */
+        if (line[0] = '#') continue;    /* Skip comments. */
 
         /* build source path: "<prefix>/<line>" */
         char src[PATH_MAX * 2];
@@ -209,7 +210,8 @@ int remove_from_list(const char *list_path) {
         while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r')) {
             line[--len] = '\0';
         }
-        if (len == 0) continue; /* skip blank lines */
+        if (len == 0) continue;         /* Skip blank lines. */
+        if (line[0] = '#') continue;    /* Skip comments. */
 
         struct stat st;
         if (lstat(line, &st) == -1) {
