@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
+#include <limits.h>
 
 #include "build.h"
 #include "download.h"
@@ -21,9 +22,30 @@ int resolve_cmd(int argc, char **argv) {
             return -1;
         }
 
-        if (!access(argv[2], F_OK)) {   /* Check if argv[2] is a local file. */
+        if (access(argv[2], F_OK) == 0) {   /* Check if argv[2] is a local file. */
             recipe *rec = parse_recipe(argv[2]);
 
+            /* Check wether the package is already installed. */
+            char path[PATH_MAX];
+            make_path("/var/db/pkg", rec->name, path, sizeof path);
+            if(access(path, F_OK) == 0) {
+                printf("Package %s is already installed.\n", rec->name);
+                printf("Do you wish to reinstall the package [y/N]: ");
+                char line[256];
+                if(fgets(line, sizeof line, stdin) != NULL) {
+                    if (line[0] == 'y' || line[0] == 'Y') {
+                        if(remove_package(argv[2])) {
+                            printf("Couldn't remove package %s.\n", argv[2]);
+                            return -1;
+                        }
+                    } else {
+                        printf("Nothing to install. Aborting.\n");
+                        return 0;
+                    }
+                }
+            }
+
+            /* Install package. */
             if(download_from_url(rec->path, rec->file)) {
                 fprintf(stderr, "Download failed.\n");
                 return -1;
