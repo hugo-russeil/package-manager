@@ -36,8 +36,8 @@ int resolve_cmd(int argc, char **argv) {
                 char line[256];
                 if(fgets(line, sizeof line, stdin) != NULL) {
                     if (line[0] == 'y' || line[0] == 'Y') {
-                        if(remove_package(argv[2])) {
-                            printf("Couldn't remove package %s.\n", argv[2]);
+                        if(remove_package(rec->name)) {
+                            printf("Couldn't remove package %s.\n", rec->name);
                             return -1;
                         }
                     } else {
