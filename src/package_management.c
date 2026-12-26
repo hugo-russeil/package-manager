@@ -4,16 +4,19 @@
  * @brief
  */
 
+#define _POSIX_C_SOURCE 200809L
+
 #include <stddef.h>
 #include <stdio.h>
 #include <dirent.h>
+#include <limits.h>
 
 #include "file_handling.h"
 #include "package_management.h"
 #include "string_handling.h"
 
 int remove_package(char *name) {
-    char reg_path[256];
+    char reg_path[PATH_MAX];
     make_path("/var/db/pkg", name, reg_path, sizeof reg_path);
 
     int res = remove_from_list(reg_path);

@@ -117,7 +117,7 @@ int copy_file(const char *src, const char *dst) {
         close(in); return -1;
     }
 
-    char buf[65536];
+    char buf[65536];    /* TODO : Magic number. */
     ssize_t n;
     while ((n = read(in, buf, sizeof buf)) > 0) {
         size_t written = 0;

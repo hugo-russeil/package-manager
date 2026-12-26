@@ -53,7 +53,7 @@ static void register_build(const char *path, int level, FILE *out, recipe *rec) 
     struct dirent *dir;
 
     int printed = 0;
-    char children[64][1024];
+    char children[64][PATH_MAX];    /* TODO: Magic number. */
     int nchildren = 0;
 
     /* Stores prefix len. */
@@ -80,14 +80,14 @@ static void register_build(const char *path, int level, FILE *out, recipe *rec) 
             strcmp(dir->d_name, "..") == 0
         ) continue;
 
-        char d_path[1024];
+        char d_path[PATH_MAX];
         snprintf(d_path, sizeof(d_path), "%s/%s", path, dir->d_name);
 
         struct stat st;
         if (lstat(d_path, &st) != 0) continue;   /* Skip broken symlinks. */
 
         if (S_ISDIR(st.st_mode)) {
-            snprintf(children[nchildren++], 1024, "%s", d_path);
+            snprintf(children[nchildren++], PATH_MAX, "%s", d_path);
         } else {
             fprintf(out, "%s\n", d_path + root_len);
             printed = 1;
@@ -112,7 +112,7 @@ void build_pkg(recipe *rec, char *recipe) {
     remove(rec->file);
 
     if (recipe) {
-        char dst[512];
+        char dst[PATH_MAX];
         make_path(rec->name, "recipe", dst, sizeof dst);
 
         if (copy_file(recipe, dst) == -1) {
@@ -125,7 +125,7 @@ void build_pkg(recipe *rec, char *recipe) {
     chdir("..");
     remove_tree(rec->name);
 
-    char reg_path[256];
+    char reg_path[PATH_MAX];
     make_path("/var/db/pkg", rec->name, reg_path, sizeof reg_path);
 
     FILE *fp;

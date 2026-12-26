@@ -33,7 +33,7 @@ int resolve_cmd(int argc, char **argv) {
             if(access(path, F_OK) == 0) {
                 printf("Package %s is already installed.\n", rec->name);
                 printf("Do you wish to reinstall the package [y/N]: ");
-                char line[256];
+                char line[MAX_INPUT];
                 if(fgets(line, sizeof line, stdin) != NULL) {
                     if (line[0] == 'y' || line[0] == 'Y') {
                         if(remove_package(rec->name)) {
@@ -53,7 +53,7 @@ int resolve_cmd(int argc, char **argv) {
                 return -1;
             }
             for(int i = 0; i < rec->patches_count; i++) {
-                char name[128];
+                char name[NAME_MAX];
                 url_filename(rec->patches[i], name, sizeof name);
                 if(download_from_url(rec->patches[i], name)) {
                     fprintf(stderr, "Download failed.\n");

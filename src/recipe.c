@@ -8,14 +8,15 @@
 
 #include <stdio.h>
 #include <string.h>
-#include <stdlib.h> 
+#include <stdlib.h>
+#include <limits.h>
 
 #include "recipe.h"
 
 static char *read_value(FILE *file, char const *target_key) {
-    char line[256];
-    char key[128];
-    char val[128];
+    char line[MAX_INPUT];
+    char key[MAX_INPUT];
+    char val[MAX_INPUT];
 
     while (fgets(line, sizeof line, file)) {
         if (sscanf(line, "%127[^=]=%127[^\n]", key, val) == 2) {
